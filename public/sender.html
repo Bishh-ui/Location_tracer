@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BeaconSOS - Emergency Button</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sender.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ef4444">
+  <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/emergency-beacon.png">
+</head>
+<body>
+
+  <div class="mobile-wrapper">
+    <!-- Toast Container -->
+    <div id="toast-container" style="position: absolute; top: 80px; left: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
+
+    <!-- Header -->
+    <div class="app-header">
+      <a href="index.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.85rem;">&larr; Exit</a>
+      <div class="logo" style="font-size: 1.1rem;">
+        <div class="logo-dot"></div>
+        <span>BeaconSOS</span>
+      </div>
+      <div class="status-indicator">
+        <span class="badge badge-success" id="state-badge">Safe</span>
+      </div>
+    </div>
+
+    <!-- Active SOS Button Container -->
+    <div class="sos-container">
+      
+      <!-- Pulsating SOS trigger area -->
+      <div class="sos-btn-wrapper" id="sos-trigger-area">
+        <div class="ripple"></div>
+        <div class="ripple"></div>
+        <div class="ripple"></div>
+        <button class="sos-btn" id="sos-main-btn">
+          SOS
+          <span>TAP TO ACTIVATE</span>
+        </button>
+      </div>
+
+      <!-- Action status details -->
+      <div class="sos-hint" id="sos-status-hint">
+        Tap the button in case of trouble. It will notify your responder and start sharing your live location.
+      </div>
+
+      <!-- Emergency active logs / controls -->
+      <div class="emergency-details" id="emergency-details-panel" style="display: none; margin-top: 30px;">
+        <div class="detail-row">
+          <span>Beacon Status</span>
+          <span style="color: var(--danger-bright); font-weight: bold;">BROADCASTING LIVE</span>
+        </div>
+        <div class="detail-row">
+          <span>Tracking Mode</span>
+          <span id="txt-tracking-mode">Actual GPS</span>
+        </div>
+        <div class="detail-row">
+          <span>Current Location</span>
+          <span id="txt-coordinates">Fetching...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Settings & Simulation Panel -->
+    <div class="bottom-panel glass-panel">
+      <div class="pairing-info">
+        Paired Session PIN: <strong id="lbl-pairing-pin">------</strong>
+      </div>
+
+      <div class="input-group">
+        <label>Alert Action Mode</label>
+        <div style="display: flex; gap: 8px; margin-top: 4px;">
+          <button class="btn btn-primary" id="btn-mode-gps" style="flex: 1; padding: 10px; font-size: 0.8rem;">Live GPS</button>
+          <button class="btn btn-secondary" id="btn-mode-sim" style="flex: 1; padding: 10px; font-size: 0.8rem;">Simulate Movement</button>
+        </div>
+      </div>
+
+      <!-- Simulation movement route options (only visible when in simulated mode) -->
+      <div class="sim-controls" id="sim-controls-section" style="display: none;">
+        <div class="panel-header">
+          <span>Simulation Routes</span>
+          <span class="badge badge-warning" style="font-size: 0.65rem;">Test Mode</span>
+        </div>
+        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px;">
+          Pick a simulated route to mock a walking trajectory on the responder's map:
+        </p>
+        <div class="sim-btn-grid">
+          <button class="btn-sim active" data-route="walk-park">City Park Path</button>
+          <button class="btn-sim" data-route="walk-street">Downtown Street</button>
+          <button class="btn-sim" data-route="stationary">Stationary Point</button>
+        </div>
+      </div>
+
+      <!-- Cancel SOS Button (only visible when active) -->
+      <button class="btn btn-success" id="btn-cancel-sos" style="display: none; width: 100%; margin-top: 10px;">
+        I Am Safe Now (Cancel SOS)
+      </button>
+    </div>
+
+    <!-- Countdown Timer Overlay -->
+    <div class="countdown-overlay" id="countdown-overlay">
+      <div class="countdown-circle">
+        <svg class="countdown-svg">
+          <circle class="countdown-svg-circle" id="countdown-circle-path" r="76" cx="80" cy="80"></circle>
+        </svg>
+        <div class="countdown-number" id="countdown-number-txt">3</div>
+      </div>
+      <h2 style="font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin-bottom: 10px; color: var(--text-primary);">
+        Activating Emergency Alert
+      </h2>
+      <p style="color: var(--text-secondary); text-align: center; margin-bottom: 30px; max-width: 250px; font-size: 0.9rem;">
+        Sharing location and sounding alerts in a few seconds...
+      </p>
+      <button class="btn btn-secondary" id="btn-abort-countdown" style="width: 80%; font-weight: bold; border-color: var(--danger);">
+        Cancel (False Alarm)
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Socket.io client script -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Main Script -->
+  <script src="js/sender.js"></script>
+</body>
+</html>

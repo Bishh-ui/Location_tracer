@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BeaconSOS - Emergency Real-Time Tracker</title>
+  <!-- SEO & Manifest -->
+  <meta name="description" content="BeaconSOS allows instant real-time location sharing with emergency contacts with a single click.">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#090b0e">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Favicon / Icons -->
+  <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/emergency-beacon.png">
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <span>BeaconSOS</span>
+    </div>
+    <div>
+      <span class="badge badge-success">System Online</span>
+    </div>
+  </header>
+
+  <main class="portal-container">
+    <section class="portal-hero">
+      <h1>BeaconSOS Emergency Portal</h1>
+      <p>A high-performance real-time location tracker designed for personal safety. Install as an app, pair instantly, and alert your emergency contacts with one tap.</p>
+    </section>
+
+    <div class="portal-choices">
+      <!-- SENDER CHOICE -->
+      <div class="glass-panel choice-card">
+        <div>
+          <div class="choice-icon">🚨</div>
+          <h2>I Need Safety Tracking</h2>
+          <p>Get immediate help. Tap the button to enter a pairing PIN provided by your emergency contact, activate tracking, and broadcast your live coordinates instantly in case of danger.</p>
+        </div>
+        <button class="btn btn-danger" id="btn-choice-sender">Connect & Track</button>
+      </div>
+
+      <!-- RECEIVER CHOICE -->
+      <div class="glass-panel choice-card">
+        <div>
+          <div class="choice-icon">🛡️</div>
+          <h2>I Am the Emergency Responder</h2>
+          <p>Track a loved one. Generate a Pairing PIN to share with the person you want to monitor, receive instant desktop alert pings, and view their live movements on an interactive map.</p>
+        </div>
+        <a href="receiver.html" class="btn btn-primary">Start Monitoring Board</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAIRING MODAL FOR SENDER -->
+  <div class="modal-overlay" id="pair-modal">
+    <div class="glass-panel modal-container">
+      <div class="modal-header">
+        <h2>Enter Responder PIN</h2>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem;">
+        Ask your responder (verified person) to open their monitoring board, get the 6-digit pairing PIN, and enter it below:
+      </p>
+      
+      <form id="pair-form">
+        <div class="input-group">
+          <label for="pin-input">6-Digit Pairing PIN</label>
+          <input type="text" id="pin-input" class="input-field" placeholder="e.g. 123456" pattern="\d{6}" maxlength="6" required autocomplete="off">
+        </div>
+        
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
+          <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-danger">Pair Device</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 BeaconSOS. Designed for immediate safety. Built with WebSockets and Geolocation.</p>
+  </footer>
+
+  <script>
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker Registered successfully', reg.scope))
+          .catch(err => console.error('Service Worker registration failed:', err));
+      });
+    }
+
+    // Modal Control Logic
+    const pairModal = document.getElementById('pair-modal');
+    const senderChoiceBtn = document.getElementById('btn-choice-sender');
+    const closeBtn = document.getElementById('modal-close-btn');
+    const cancelBtn = document.getElementById('modal-cancel-btn');
+    const pairForm = document.getElementById('pair-form');
+    const pinInput = document.getElementById('pin-input');
+
+    const openModal = () => {
+      pairModal.classList.add('active');
+      pinInput.focus();
+    };
+
+    const closeModal = () => {
+      pairModal.classList.remove('active');
+      pairForm.reset();
+    };
+
+    senderChoiceBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    // Close modal if clicking outside
+    pairModal.addEventListener('click', (e) => {
+      if (e.target === pairModal) closeModal();
+    });
+
+    // Form Submission: Redirect to sender.html with pin query param
+    pairForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = pinInput.value.trim();
+      if (/^\d{6}$/.test(pin)) {
+        window.location.href = `sender.html?pin=${pin}`;
+      } else {
+        alert('Please enter a valid 6-digit numbers PIN');
+      }
+    });
+  </script>
+</body>
+</html>

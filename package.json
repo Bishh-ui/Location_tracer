@@ -1,0 +1,15 @@
+{
+  "name": "beacon-sos",
+  "version": "1.0.0",
+  "description": "BeaconSOS - Single-Click Real-time Location Sharing & Notification System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "socket.io": "^4.8.0"
+  },
+  "author": "Antigravity",
+  "license": "MIT"
+}

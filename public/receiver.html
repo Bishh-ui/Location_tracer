@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BeaconSOS - Responder Dashboard</title>
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <!-- Common & Page Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/receiver.css">
+  
+  <link rel="icon" type="image/png" href="https://img.icons8.com/color/48/emergency-beacon.png">
+</head>
+<body>
+
+  <!-- Emergency Alert Banner overlay -->
+  <div class="emergency-banner" id="banner-sos">
+    <div class="emergency-title">
+      <span class="siren-icon">🚨</span>
+      <span>EMERGENCY BEACON ACTIVE - LIVE TRACKING IN PROGRESS</span>
+    </div>
+    <button class="btn btn-success" id="btn-banner-ack" style="padding: 8px 16px; font-size: 0.8rem; font-family: var(--font-display);">
+      Acknowledge Alert
+    </button>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <span>BeaconSOS Responder Center</span>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <a href="index.html" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">&larr; Exit Dashboard</a>
+      <span class="badge badge-warning" id="lbl-socket-status">Connecting...</span>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="dashboard-container">
+    
+    <!-- Sidebar Control Center -->
+    <div class="sidebar">
+      
+      <!-- Pairing Session widget -->
+      <div class="sidebar-section" style="background: rgba(99, 102, 241, 0.03);">
+        <div class="sidebar-title">Pairing Credentials</div>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+          Share this PIN with the person you wish to track. They must enter it on their safety screen:
+        </p>
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--border-color); border-radius: var(--btn-radius); padding: 14px; text-align: center;">
+          <span style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; letter-spacing: 0.1em; color: var(--primary);" id="lbl-display-pin">------</span>
+        </div>
+      </div>
+
+      <!-- Live Tracking Status details -->
+      <div class="sidebar-section">
+        <div class="sidebar-title">
+          <span>Tracking Status</span>
+          <span class="badge badge-success" id="badge-tracking-state">Safe / Paired</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; margin-top: 10px;">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-secondary);">Sender Connected:</span>
+            <span id="lbl-sender-connection" style="font-weight: 600;">No</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-secondary);">Last Location Update:</span>
+            <span id="lbl-last-update" style="font-weight: 600;">Never</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-secondary);">Accuracy Index:</span>
+            <span id="lbl-accuracy-index" style="font-weight: 600;">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="sidebar-section">
+        <div class="sidebar-title">Quick Actions</div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button class="btn btn-danger" id="btn-action-call" style="font-size: 0.85rem; padding: 10px;" disabled>
+            📞 Place Emergency Call
+          </button>
+          <button class="btn btn-secondary" id="btn-action-directions" style="font-size: 0.85rem; padding: 10px;" disabled>
+            🗺️ Open Google Directions
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat & Activity Stream Log -->
+      <div class="chat-container">
+        <div class="sidebar-title" style="padding: 16px 16px 0 16px;">
+          <span>Activity & Messages</span>
+          <span class="badge badge-success" style="font-size: 0.65rem;" id="lbl-room-log">Log Live</span>
+        </div>
+        
+        <!-- Chat bubbles scroll area -->
+        <div class="chat-messages" id="chat-messages-box">
+          <div class="msg-system">Waiting for sender pairing...</div>
+        </div>
+
+        <!-- Text input console -->
+        <form class="chat-input-bar" id="chat-form">
+          <input type="text" id="chat-input-txt" placeholder="Send message to sender..." disabled autocomplete="off">
+          <button type="submit" class="btn btn-primary" id="chat-send-btn" disabled>Send</button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Live Interactive Map Canvas (Full screen panel) -->
+    <div class="map-wrapper">
+      <div id="map"></div>
+    </div>
+
+  </main>
+
+  <!-- Leaflet Javascript Library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Socket.io client -->
+  <script src="/socket.io/socket.io.js"></script>
+  
+  <!-- Live Tracker logic -->
+  <script src="js/receiver.js"></script>
+</body>
+</html>
